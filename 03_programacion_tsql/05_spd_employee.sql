@@ -1,13 +1,75 @@
 /*
-Proyecto integrador ABD — PLANTILLA SIN IMPLEMENTACIÓN
 Archivo: 05_spd_employee.sql
-Equipo: PENDIENTE
-
-TODO: Eliminar en HumanResources.Employee: implementar spd_employee con esquema explícito. Validar campos, duplicados, existencia y claves foráneas; documentar dependencias y asegurar atomicidad. Usar @Estado y @Mensaje OUTPUT (200/400/500), TRY/CATCH, transacciones, COMMIT/ROLLBACK y ERROR_MESSAGE según el enunciado. Definir parámetros y contrato; probar casos válidos, inválidos y errores controlados.
-
-Precondiciones: PENDIENTE
-Parámetros y resultados esperados: PENDIENTE
-Evidencia de ejecución: PENDIENTE
-
-Este archivo contiene únicamente comentarios; no modifica la base.
+Autor: Jose Manuel Hernández Pacheco
+Propósito y parámetros: Desactiva al empleado indicado por BusinessEntityID y cierra su asignación vigente.
+Precondiciones: AdventureWorks2014 restaurada.
+Resultado: crea o actualiza HumanResources.spd_employee.
+@Estado y @Mensaje indican éxito (200), validación (400) o error de ejecución (500).
 */
+USE AdventureWorks2014;
+GO
+
+CREATE OR ALTER PROCEDURE HumanResources.spd_employee
+    @BusinessEntityID INT,
+    @Estado           INT OUTPUT,
+    @Mensaje          NVARCHAR(4000) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Estado = NULL;
+    SET @Mensaje = NULL;
+
+    IF @BusinessEntityID IS NULL OR @BusinessEntityID <= 0
+    BEGIN
+        SET @Estado = 400;
+        SET @Mensaje = N'BusinessEntityID debe ser positivo.';
+        RETURN;
+    END;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM HumanResources.Employee WITH (UPDLOCK, HOLDLOCK)
+            WHERE BusinessEntityID = @BusinessEntityID AND CurrentFlag = 1
+        )
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SET @Estado = 400;
+            SET @Mensaje = N'BusinessEntityID no corresponde a un empleado activo.';
+            RETURN;
+        END;
+
+        DECLARE @Hoy DATE = CAST(CURRENT_TIMESTAMP AS DATE);
+
+        IF EXISTS (
+            SELECT 1 FROM HumanResources.EmployeeDepartmentHistory WITH (UPDLOCK, HOLDLOCK)
+            WHERE BusinessEntityID = @BusinessEntityID AND EndDate IS NULL AND StartDate > @Hoy
+        )
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SET @Estado = 400;
+            SET @Mensaje = N'La asignación empieza después de la fecha de baja.';
+            RETURN;
+        END;
+
+        UPDATE HumanResources.Employee
+        SET CurrentFlag = 0, ModifiedDate = CURRENT_TIMESTAMP
+        WHERE BusinessEntityID = @BusinessEntityID;
+
+        -- Solo se cierran las asignaciones abiertas.
+        UPDATE HumanResources.EmployeeDepartmentHistory
+        SET EndDate = @Hoy, ModifiedDate = CURRENT_TIMESTAMP
+        WHERE BusinessEntityID = @BusinessEntityID AND EndDate IS NULL;
+
+        COMMIT TRANSACTION;
+        SET @Estado = 200;
+        SET @Mensaje = N'Baja del empleado registrada.';
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        SET @Estado = 500;
+        SET @Mensaje = ERROR_MESSAGE();
+    END CATCH;
+END;
+GO
