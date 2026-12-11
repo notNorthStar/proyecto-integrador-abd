@@ -1,0 +1,9 @@
+#!/bin/sh
+# Los commits llevan solo a su autor: quita las lineas de coautoria o firma de herramientas de IA.
+ia='claude|anthropic|gemini|antigravity|google|codex|openai|chatgpt|cursor|copilot|devin|windsurf'
+if grep -qiE "^(co-authored-by|generated[ -](with|by)|🤖).*($ia)" "$1"; then
+  grep -viE "^(co-authored-by|generated[ -](with|by)|🤖).*($ia)" "$1" > "$1.limpio"
+  mv "$1.limpio" "$1"
+  echo "Se quito la coautoria de la IA del mensaje del commit."
+fi
+exit 0

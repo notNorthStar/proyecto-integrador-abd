@@ -31,6 +31,7 @@ Las tareas de código no dependen entre sí: todos empiezan al mismo tiempo. En 
 | T-13 | `04_respaldos_recuperacion/01_rutina_respaldos.sql` | Completo, diferencial y log con fecha y hora en `/respaldos`, hechos por `usr_respaldos`; jobs de SQL Server Agent activos |
 | T-14 | `05_notebooks/03_simulacro_restauracion.ipynb` | Borrado con un SP, respaldo del log, restauración en `AdventureWorks2014_Recuperada` con `STOPAT` y comparación de datos |
 | T-18 | Reporte PDF completo, `README.md`, ZIP final, etiqueta `entrega-final` | `.\abd revisar final` en verde; el ZIP abre en ventana de incógnito |
+| T-19 | Limpieza del repo, al final de todo | Quedan solo la estructura del maestro y `00_migracion_creditlimit.sql`. Se quitan `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/`, `.github/`, `docs/`, `harness/`, `abd.cmd`, `.env.example` y `respaldos/`, y el `README.md` explica el despliegue sin el harness |
 
 Además revisa, aprueba e integra todos los PR, con apoyo de su IA (`docs/prompts/revisar-pr.md`).
 

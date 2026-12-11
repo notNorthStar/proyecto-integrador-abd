@@ -8,7 +8,7 @@ Proyecto escolar de **Administración de Bases de Datos** (UV, FEI), 40 puntos, 
 
 | Integrante | Rol | Tareas |
 |---|---|---|
-| Luis David Sosa Fernández (`notNorthStar`) | DBA líder: arquitectura, restauración, respaldos, integración | T-01 a T-03, T-13, T-14, T-18 |
+| Luis David Sosa Fernández (`notNorthStar`) | DBA líder: arquitectura, restauración, respaldos, integración | T-01 a T-03, T-13, T-14, T-18, T-19 |
 | Natalia Guerrero Cabrera | Especialista en seguridad y roles | T-04, T-15 |
 | Jose Manuel Hernández Pacheco | Programación T-SQL: Empleados | T-05, T-08, T-11 |
 | Miguel Angel Marcelo Taracena | Programación T-SQL: Productos | T-06, T-09, T-12 |
@@ -48,7 +48,7 @@ Proyecto escolar de **Administración de Bases de Datos** (UV, FEI), 40 puntos, 
 8. **Estilo del curso.** Escribe el SQL como en `docs/05-estilo-sql.md`: parte de su plantilla, MAYÚSCULAS, primero funciones ANSI (`COALESCE`, `CURRENT_TIMESTAMP`, `CAST`) y nada de `SELECT *`. Un PR con otro estilo se regresa.
 9. **No agregues ni renombres archivos** de las carpetas `01_` a `06_`: la estructura es obligatoria. La única adición acordada es `03_programacion_tsql/00_migracion_creditlimit.sql`.
 10. **Encabezado:** sustituye el comentario "PLANTILLA SIN IMPLEMENTACIÓN" por uno real: archivo, autor, propósito, precondiciones, parámetros y resultado de la ejecución. Que no quede la palabra PENDIENTE.
-11. **Git:** rama `t-XX-descripcion` desde `main` actualizado, commits pequeños en español (`feat(seguridad): roles por área [T-04]`), PR hacia `main` con `notNorthStar` como revisor. Sin líneas `Co-Authored-By` de herramientas. No hagas push a `main` ni integres PRs: eso lo hace Sosa, que aprueba todos. No uses `--no-verify`.
+11. **Git:** rama `t-XX-descripcion` desde `main` actualizado, commits pequeños en español (`feat(seguridad): roles por área [T-04]`), PR hacia `main` con `notNorthStar` como revisor. **Ninguna IA se pone como coautora**: sin `Co-Authored-By`, sin "Generated with…" y sin firmas tuyas, ni en commits ni en PRs. El autor es la persona. Un hook las quita, pero no las escribas. No hagas push a `main` ni integres PRs: eso lo hace Sosa, que aprueba todos. No uses `--no-verify`.
 12. **La persona debe entenderlo.** El maestro puede preguntar. Al terminar, explica en palabras simples qué hace cada parte y resuelve sus dudas. Sé breve: hoy hay poco tiempo.
 13. **Lo personal no se genera:** cada conclusión individual la escribe su autor. Puedes corregir ortografía y redacción, no inventarla. El resto del reporte lo hace Sosa; no lo toques.
 
