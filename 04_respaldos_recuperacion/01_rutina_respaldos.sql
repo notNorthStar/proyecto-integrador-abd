@@ -41,19 +41,19 @@ SET NOCOUNT ON;
 DROP TABLE IF EXISTS #Rutina;
 CREATE TABLE #Rutina
 (
-    Orden       tinyint       NOT NULL PRIMARY KEY,
-    Job         sysname       NOT NULL,
-    Comando     nvarchar(max) NOT NULL,
-    TipoSubdia  int           NOT NULL,   -- 1 = una vez al día, 4 = minutos, 8 = horas
-    Intervalo   int           NOT NULL,
-    HoraInicio  int           NOT NULL    -- HHMMSS
+    Orden       TINYINT       NOT NULL PRIMARY KEY,
+    Job         SYSNAME       NOT NULL,
+    Comando     NVARCHAR(MAX) NOT NULL,
+    TipoSubdia  INT           NOT NULL,   -- 1 = una vez al día, 4 = minutos, 8 = horas
+    Intervalo   INT           NOT NULL,
+    HoraInicio  INT           NOT NULL    -- HHMMSS
 );
 
-DECLARE @Carpeta nvarchar(260) =
+DECLARE @Carpeta NVARCHAR(260) =
     CASE WHEN (SELECT host_platform FROM sys.dm_os_host_info) = N'Linux' THEN N'/respaldos/'
-         ELSE CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(260)) + N'\' END;
+         ELSE CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS NVARCHAR(260)) + N'\' END;
 
-DECLARE @Plantilla nvarchar(max) = N'DECLARE @Archivo nvarchar(400) = N''{CARPETA}AdventureWorks2014_{TIPO}_''
+DECLARE @Plantilla NVARCHAR(MAX) = N'DECLARE @Archivo NVARCHAR(400) = N''{CARPETA}AdventureWorks2014_{TIPO}_''
     + FORMAT(SYSDATETIME(), ''yyyyMMdd_HHmmss'') + N''.{EXT}'';
 BACKUP {CLASE} AdventureWorks2014 TO DISK = @Archivo
 WITH {OPCION}CHECKSUM, COMPRESSION, INIT, NAME = N''AdventureWorks2014 {TIPO}'';';
@@ -69,7 +69,7 @@ FROM (VALUES (1, N'completo',    N'FULL', N'bak', N'DATABASE', N'',             
      AS v (Orden, Nombre, Tipo, Ext, Clase, Opcion, TipoSubdia, Intervalo, HoraInicio);
 
 -- 3. Primera cadena: completo, diferencial y log, con la identidad del operador.
-DECLARE @Orden tinyint = 1, @Comando nvarchar(max);
+DECLARE @Orden TINYINT = 1, @Comando NVARCHAR(MAX);
 WHILE @Orden <= 3
 BEGIN
     SELECT @Comando = Comando FROM #Rutina WHERE Orden = @Orden;
@@ -80,7 +80,7 @@ BEGIN
 END;
 
 -- 4. Programación con SQL Server Agent. El propietario es el operador, no sysadmin.
-DECLARE @Job sysname, @TipoSubdia int, @Intervalo int, @HoraInicio int;
+DECLARE @Job SYSNAME, @TipoSubdia INT, @Intervalo INT, @HoraInicio INT;
 SET @Orden = 1;
 WHILE @Orden <= 3
 BEGIN
@@ -102,7 +102,7 @@ END;
 DROP TABLE #Rutina;
 GO
 -- 5. Comprobar que cada archivo de la cadena se puede restaurar.
-DECLARE @Archivo nvarchar(260);
+DECLARE @Archivo NVARCHAR(260);
 DECLARE cur_archivos CURSOR LOCAL FAST_FORWARD FOR
     SELECT TOP (3) f.physical_device_name
     FROM msdb.dbo.backupset AS b

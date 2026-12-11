@@ -10,13 +10,13 @@ Resumen del enunciado (`README.md`) convertido en lista verificable. Como la rev
 | 2. Seguridad | 7 | `db_owner`; un usuario por área con CRUD solo en su esquema; `DENY VIEW DEFINITION` en las ajenas; contraseñas de 12 o más; operador `db_backupoperator` sin acceso a datos | Natalia |
 | 3. Funciones y SPs | 14 | 3 UDFs y 12 SPs con `@Estado`, `@Mensaje`, ID por `OUTPUT`, `TRY/CATCH` y transacciones | Jose Manuel, Miguel, Gonzalo |
 | 4. Vistas | 6 | 3 vistas sin `SELECT *`, nombres calificados, `JOIN` justificados | Jose Manuel, Miguel, Gonzalo |
-| 5. Respaldos | 4 | Modelo `FULL`, `.bak` y `.trn` fechados hechos por el operador, rutina programada, `STOPAT` en vivo | Sosa |
-| 6. Reporte y defensa | 6 | PDF con los seis apartados, evidencias, roles, conclusiones y demostración (máximo 20 min) | Todos |
+| 5. Respaldos | 4 | Modelo `FULL`, `.bak` y `.trn` fechados hechos por el operador, rutina programada, `STOPAT` demostrado en el notebook | Sosa |
+| 6. Reporte | 6 | PDF con los seis apartados, evidencias, roles, conclusión individual de cada integrante y una general | Luis David; cada quien escribe su conclusión |
 | **Total** | **40** | | |
 
 ## Revisión
 
-Por el correo del maestro, la entrega es el **11 de diciembre de 2026**: presencial a las 14:00 en el aula 102 (avisando por Teams) o virtual, con el enlace del repositorio por Teams. El README debe permitir descargar una copia completa de la base ya optimizada.
+La entrega es **virtual**, el 11 de diciembre de 2026, con el enlace del repositorio por Teams. El README debe permitir descargar una copia completa de la base ya optimizada.
 
 | Comprobación | Contiene |
 |---|---|
@@ -26,7 +26,7 @@ Por el correo del maestro, la entrega es el **11 de diciembre de 2026**: presenc
 
 `revisar` comprueba estructura, nombres, parámetros y permisos. **No** comprueba que la lógica sea correcta: eso lo demuestran los notebooks.
 
-Si la entrega es virtual no hay demostración en vivo: los notebooks con salidas y las capturas son **toda** la evidencia.
+No hay demostración en vivo: los notebooks con salidas y las capturas son **toda** la evidencia.
 
 ## Donde es fácil perder puntos
 
@@ -47,7 +47,6 @@ Si la entrega es virtual no hay demostración en vivo: los notebooks con salidas
 
 ## Preguntas para el maestro
 
-1. ¿Hasta qué hora se recibe la entrega virtual?
-2. ¿Acepta la columna nueva `CreditLimit` en `Sales.Customer`? La plantilla pide acordarlo con él.
-3. ¿Acepta la baja lógica en `spd_employee`, porque la base impide el borrado?
-4. ¿Confirma `06_entrega_final/` para el PDF?
+1. ¿Acepta la columna nueva `CreditLimit` en `Sales.Customer`? La plantilla pide acordarlo con él.
+2. ¿Acepta la baja lógica en `spd_employee`, porque la base impide el borrado?
+3. ¿Confirma `06_entrega_final/` para el PDF?

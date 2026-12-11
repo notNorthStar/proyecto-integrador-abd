@@ -1,6 +1,6 @@
 # 00 · Empieza aquí
 
-No necesitas saber Git ni SQL para arrancar: le escribes a tu IA y ella corre los comandos. Lo que sí te toca es **leer lo que hace y entenderlo**, porque el maestro puede preguntarte.
+No necesitas saber Git ni SQL para arrancar: le escribes a tu IA y ella corre los comandos. Lo que sí te toca es **leer lo que hace y entenderlo**.
 
 ## Instalación (una vez)
 
@@ -21,12 +21,12 @@ No necesitas saber Git ni SQL para arrancar: le escribes a tu IA y ella corre lo
 | **Hacer una tarea** | `Lee y sigue docs/prompts/tarea.md para T-09.` |
 | Seguir al día siguiente | `Sigue con T-09; ya tengo la rama.` |
 | Corregir lo que pidió Sosa | `Atiende los comentarios de mi PR.` |
-| Prepararte para la defensa | `Hazme preguntas de maestro sobre mis archivos, una por una, y corrígeme.` |
+| Entender tu código | `Explícame mis archivos en palabras simples.` |
 
 ## Reglas de oro
 
 - Trabajas **desde tu cuenta** y solo en **tus archivos**.
-- Sube avance a tu rama cada día que trabajes, aunque esté a medias.
+- Sube avance a tu rama cada hora, aunque esté a medias.
 - No integras PRs: los integra Sosa.
-- Si te atoras más de una hora, avisa en el grupo.
+- Si te atoras más de 15 minutos, avisa en el grupo.
 - `.\abd reiniciar -Si` borra tu base de laboratorio, no tus archivos. Si algo quedó raro, úsalo y despliega otra vez.

@@ -18,11 +18,11 @@ USE master;
 GO
 SET NOCOUNT ON;
 
-DECLARE @RutaRespaldo nvarchar(260) = N'/proyecto/01_restauracion/AdventureWorks2014.bak';
+DECLARE @RutaRespaldo NVARCHAR(260) = N'/proyecto/01_restauracion/AdventureWorks2014.bak';
 
 -- Carpetas de datos propias de la instancia: el script sirve en Linux y en Windows.
-DECLARE @RutaDatos nvarchar(260) = CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(260)) + N'AdventureWorks2014_Data.mdf';
-DECLARE @RutaLog   nvarchar(260) = CAST(SERVERPROPERTY('InstanceDefaultLogPath')  AS nvarchar(260)) + N'AdventureWorks2014_Log.ldf';
+DECLARE @RutaDatos NVARCHAR(260) = CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS NVARCHAR(260)) + N'AdventureWorks2014_Data.mdf';
+DECLARE @RutaLog   NVARCHAR(260) = CAST(SERVERPROPERTY('InstanceDefaultLogPath')  AS NVARCHAR(260)) + N'AdventureWorks2014_Log.ldf';
 
 -- 1. Comprobar que el respaldo se puede leer y está completo antes de tocar nada.
 RESTORE VERIFYONLY FROM DISK = @RutaRespaldo;

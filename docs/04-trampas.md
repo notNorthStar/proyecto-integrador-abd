@@ -34,7 +34,7 @@ Comprobadas en la base restaurada o en el script original de Microsoft (`instawd
 
 ## Seguridad
 - Prueba con conexiones reales (`-Usuario usr_rrhh`), no solo con `EXECUTE AS`.
-- Al ejecutar un SP de su área, el usuario puede afectar tablas de otro esquema (por ejemplo `Person`) sin permiso directo: se llama *ownership chaining* y funciona porque todo pertenece a `dbo`. Es pregunta probable en la defensa.
+- Al ejecutar un SP de su área, el usuario puede afectar tablas de otro esquema (por ejemplo `Person`) sin permiso directo: se llama *ownership chaining* y funciona porque todo pertenece a `dbo`.
 - Los logins viven en el servidor y los usuarios en la base: al restaurar, los usuarios se pierden y los logins quedan. El script debe tolerarlo.
 
 ## Respaldos y STOPAT

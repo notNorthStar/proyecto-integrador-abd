@@ -4,7 +4,7 @@ Instrucciones para cualquier agente de IA (Claude Code, Codex, Cursor, Antigravi
 
 ## Proyecto
 
-Proyecto escolar de **Administración de Bases de Datos** (UV, FEI), 40 puntos, equipo de 5. Se restaura AdventureWorks2014 en SQL Server 2022 y se le agrega seguridad, T-SQL, respaldos, pruebas y un reporte. El enunciado del maestro es `README.md`. **Se entrega el viernes 11 de diciembre de 2026 por Teams**; horario y corte en `docs/02-plan-y-reparto.md`.
+Proyecto escolar de **Administración de Bases de Datos** (UV, FEI), 40 puntos, equipo de 5. Se restaura AdventureWorks2014 en SQL Server 2022 y se le agrega seguridad, T-SQL, respaldos, pruebas y un reporte. El enunciado del maestro es `README.md`. **Se entrega el viernes 11 de diciembre de 2026 por Teams**; se trabaja la noche del jueves 10; horario y cortes en `docs/02-plan-y-reparto.md`.
 
 | Integrante | Rol | Tareas |
 |---|---|---|
@@ -20,6 +20,7 @@ Proyecto escolar de **Administración de Bases de Datos** (UV, FEI), 40 puntos, 
 |---|---|
 | Qué tarea toca, sus archivos y cuándo está terminada | `docs/02-plan-y-reparto.md` |
 | Nombres, parámetros, códigos y decisiones de diseño | `docs/03-contratos.md` |
+| **Cómo se escribe el SQL aquí (obligatorio)** | `docs/05-estilo-sql.md` |
 | Trampas reales de esta base (**léelo siempre**) | `docs/04-trampas.md` |
 | Cómo se califica | `docs/01-evaluacion.md` |
 | Pasos para hacer una tarea | `docs/prompts/tarea.md` |
@@ -44,13 +45,13 @@ Proyecto escolar de **Administración de Bases de Datos** (UV, FEI), 40 puntos, 
 5. **Ejecuta todo.** Ningún script se entrega sin haber corrido en el laboratorio. Reporta la salida real, también cuando falla. Nunca inventes resultados, capturas ni salidas de notebook.
 6. **Scripts repetibles:** `CREATE OR ALTER`, `IF NOT EXISTS`. Deben poder correrse dos veces y funcionar dentro de `.\abd desplegar -Si`.
 7. **Secretos:** las contraseñas viven en `.env`. En SQL se usan como `N'$(ABD_PWD_RRHH)'`. Nunca las imprimas ni las pegues en un notebook.
-8. **Nada de `SELECT *`.** Columnas explícitas y objetos con `Esquema.Nombre`.
+8. **Estilo del curso.** Escribe el SQL como en `docs/05-estilo-sql.md`: parte de su plantilla, MAYÚSCULAS, primero funciones ANSI (`COALESCE`, `CURRENT_TIMESTAMP`, `CAST`) y nada de `SELECT *`. Un PR con otro estilo se regresa.
 9. **No agregues ni renombres archivos** de las carpetas `01_` a `06_`: la estructura es obligatoria. La única adición acordada es `03_programacion_tsql/00_migracion_creditlimit.sql`.
 10. **Encabezado:** sustituye el comentario "PLANTILLA SIN IMPLEMENTACIÓN" por uno real: archivo, autor, propósito, precondiciones, parámetros y resultado de la ejecución. Que no quede la palabra PENDIENTE.
-11. **Git:** rama `t-XX-descripcion` desde `main` actualizado, commits pequeños en español (`feat(seguridad): roles por área [T-04]`), PR hacia `main` con `notNorthStar` como revisor. Sin líneas `Co-Authored-By` de herramientas. No hagas push a `main` ni integres PRs: eso lo hace Sosa. No uses `--no-verify`.
-12. **La persona debe entenderlo.** El maestro puede preguntar. Al terminar, explica en palabras simples qué hace cada parte y hazle 3 preguntas de las que haría el maestro. Si no puede contestar, explícalo otra vez.
-13. **Lo personal no se genera:** cada conclusión individual del reporte la escribe su autor. Puedes corregir ortografía y redacción, no inventarla.
+11. **Git:** rama `t-XX-descripcion` desde `main` actualizado, commits pequeños en español (`feat(seguridad): roles por área [T-04]`), PR hacia `main` con `notNorthStar` como revisor. Sin líneas `Co-Authored-By` de herramientas. No hagas push a `main` ni integres PRs: eso lo hace Sosa, que aprueba todos. No uses `--no-verify`.
+12. **La persona debe entenderlo.** El maestro puede preguntar. Al terminar, explica en palabras simples qué hace cada parte y resuelve sus dudas. Sé breve: hoy hay poco tiempo.
+13. **Lo personal no se genera:** cada conclusión individual la escribe su autor. Puedes corregir ortografía y redacción, no inventarla. El resto del reporte lo hace Sosa; no lo toques.
 
 ## Forma de los procedimientos
 
-`SET NOCOUNT ON; SET XACT_ABORT ON;` → validar (responde 400 y `RETURN`, sin transacción abierta) → `BEGIN TRY` / `BEGIN TRANSACTION` / operación / `COMMIT` → 200 → `BEGIN CATCH`, `IF XACT_STATE() <> 0 ROLLBACK`, 500 con `ERROR_MESSAGE()`. El detalle está en `docs/03-contratos.md`.
+Copia la plantilla de `docs/05-estilo-sql.md`: validar parámetros (400 y `RETURN`) → `BEGIN TRY` / `BEGIN TRANSACTION` → validar existencia, duplicados y llaves (`ROLLBACK`, 400 y `RETURN`) → operación → `COMMIT` y 200 → `BEGIN CATCH` con `ROLLBACK`, 500 y `ERROR_MESSAGE()`.

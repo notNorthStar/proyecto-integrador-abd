@@ -23,7 +23,7 @@ GO
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
-DECLARE @Pendientes TABLE (Id int IDENTITY(1,1) PRIMARY KEY, Objeto nvarchar(300) NOT NULL);
+DECLARE @Pendientes TABLE (Id INT IDENTITY(1,1) PRIMARY KEY, Objeto NVARCHAR(300) NOT NULL);
 
 INSERT INTO @Pendientes (Objeto)
 SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(p.name)
@@ -36,7 +36,7 @@ ORDER BY s.name, p.name;
 -- Inventario previo: deja evidencia de lo que se va a eliminar.
 SELECT Id, Objeto AS ProcedimientoPorEliminar FROM @Pendientes ORDER BY Id;
 
-DECLARE @Objeto nvarchar(300), @Sql nvarchar(400), @Eliminados int = 0;
+DECLARE @Objeto NVARCHAR(300), @Sql NVARCHAR(400), @Eliminados INT = 0;
 
 BEGIN TRY
     BEGIN TRANSACTION;

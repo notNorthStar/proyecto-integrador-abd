@@ -14,4 +14,4 @@ Comandos y salida real:
 - [ ] Corrí mis scripts dos veces seguidas sin error
 - [ ] `.\abd revisar` ya no marca mis archivos
 - [ ] Sin contraseñas, sin `SELECT *` y sin PENDIENTE
-- [ ] Puedo explicar este código en la defensa
+- [ ] El código sigue docs/05-estilo-sql.md y lo entiendo

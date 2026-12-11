@@ -24,7 +24,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 IF COL_LENGTH(N'Sales.Customer', N'CreditLimit') IS NULL
-    ALTER TABLE Sales.Customer ADD CreditLimit money NULL;
+    ALTER TABLE Sales.Customer ADD CreditLimit MONEY NULL;
 GO
 IF OBJECT_ID(N'Sales.CK_Customer_CreditLimit', N'C') IS NULL
     ALTER TABLE Sales.Customer WITH CHECK
