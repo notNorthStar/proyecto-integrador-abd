@@ -1,13 +1,26 @@
 /*
-Proyecto integrador ABD — PLANTILLA SIN IMPLEMENTACIÓN
+Proyecto Integrador ABD
 Archivo: 02_vistas.sql
-Equipo: PENDIENTE
 
-TODO: Implementar vw_EmpleadosDepartamento, vw_DirectorioPersonasFinanzas y vw_ClientesTerritorios. Usar nombres calificados y columnas explícitas; justificar JOINs, cardinalidad y optimización. Revisar historial de departamentos y multiplicidad de contactos. No publicar datos financieros reales en evidencias.
+Propósito: vistas corporativas consolidadas. Cada sección incluye el GRANT de su vista.
 
-Precondiciones: PENDIENTE
-Parámetros y resultados esperados: PENDIENTE
-Evidencia de ejecución: PENDIENTE
-
-Este archivo contiene únicamente comentarios; no modifica la base.
+Precondiciones: base restaurada y 00_migracion_creditlimit.sql ejecutado.
+Cada autor edita únicamente su sección, entre las líneas INICIO y FIN.
 */
+USE AdventureWorks2014;
+GO
+
+-- ===== INICIO T-05 · Autor: Jose Manuel Hernández Pacheco =====
+-- PENDIENTE T-05: dbo.vw_EmpleadosDepartamento
+GO
+-- ===== FIN T-05 =====
+
+-- ===== INICIO T-06 · Autor: Miguel Angel Marcelo Taracena =====
+-- PENDIENTE T-06: dbo.vw_DirectorioPersonasFinanzas
+GO
+-- ===== FIN T-06 =====
+
+-- ===== INICIO T-07 · Autor: Gonzalo Mendoza Herrera =====
+-- PENDIENTE T-07: dbo.vw_ClientesTerritorios
+GO
+-- ===== FIN T-07 =====
