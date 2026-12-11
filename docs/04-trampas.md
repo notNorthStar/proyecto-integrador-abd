@@ -42,6 +42,7 @@ Comprobadas en la base restaurada o en el script original de Microsoft (`instawd
 - `usr_respaldos` respalda pero **no** puede restaurar; la restauración la hace `sa`.
 - Guarda la hora con `SYSDATETIME()` **antes** del borrado, espera unos segundos, borra y después respalda el log. `STOPAT` va en el `RESTORE LOG` y usa la hora del contenedor (Ciudad de México).
 - El job respalda el log cada 15 minutos. Si corre durante el simulacro, ese `.trn` también es parte de la cadena: consulta `msdb.dbo.backupset` en vez de suponer cuáles archivos van.
+- `STOPAT` no acepta una variable `DATETIME2` (error 3217): pásale la hora como texto, `CONVERT(NVARCHAR(30), @Hora, 126)`.
 - Los archivos intermedios se restauran con `NORECOVERY`; solo el último con `RECOVERY`.
 
 ## Notebooks
