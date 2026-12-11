@@ -1,7 +1,7 @@
 /*
 Archivo: 04_spu_employee.sql
 Autor: Jose Manuel Hernández Pacheco
-Propósito y parámetros: Actualiza el empleado identificado por BusinessEntityID. Un valor NULL conserva el dato anterior.
+Propósito y parámetros: Actualiza el empleado activo identificado por BusinessEntityID. Un valor NULL conserva el dato anterior.
 Precondiciones: AdventureWorks2014 restaurada.
 Resultado: crea o actualiza HumanResources.spu_employee.
 @Estado y @Mensaje indican éxito (200), validación (400) o error de ejecución (500).
@@ -58,17 +58,21 @@ BEGIN
         RETURN;
     END;
 
+    -- Una validación también puede ocurrir dentro de una transacción del llamador.
+    DECLARE @TransaccionesPrevias INT = @@TRANCOUNT;
     BEGIN TRY
-        BEGIN TRANSACTION;
+        IF @TransaccionesPrevias = 0 BEGIN TRANSACTION;
+        ELSE SAVE TRANSACTION ActualizarEmpleado;
 
         IF NOT EXISTS (
             SELECT 1 FROM HumanResources.Employee WITH (UPDLOCK, HOLDLOCK)
-            WHERE BusinessEntityID = @BusinessEntityID
+            WHERE BusinessEntityID = @BusinessEntityID AND CurrentFlag = 1
         )
         BEGIN
-            ROLLBACK TRANSACTION;
+            IF @TransaccionesPrevias = 0 ROLLBACK TRANSACTION;
+            ELSE ROLLBACK TRANSACTION ActualizarEmpleado;
             SET @Estado = 400;
-            SET @Mensaje = N'BusinessEntityID no corresponde a un empleado.';
+            SET @Mensaje = N'BusinessEntityID no corresponde a un empleado activo.';
             RETURN;
         END;
 
@@ -78,14 +82,17 @@ BEGIN
             MaritalStatus = COALESCE(@MaritalStatus, MaritalStatus),
             Gender        = COALESCE(@Gender, Gender),
             ModifiedDate  = CURRENT_TIMESTAMP
-        WHERE BusinessEntityID = @BusinessEntityID;
+        WHERE BusinessEntityID = @BusinessEntityID AND CurrentFlag = 1;
 
-        COMMIT TRANSACTION;
+        IF @TransaccionesPrevias = 0 COMMIT TRANSACTION;
         SET @Estado = 200;
         SET @Mensaje = N'Empleado actualizado.';
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        IF XACT_STATE() = -1 OR (XACT_STATE() = 1 AND @TransaccionesPrevias = 0)
+            ROLLBACK TRANSACTION;
+        ELSE IF XACT_STATE() = 1
+            ROLLBACK TRANSACTION ActualizarEmpleado;
         SET @Estado = 500;
         SET @Mensaje = ERROR_MESSAGE();
     END CATCH;
