@@ -184,13 +184,32 @@ Esta plantilla contiene tareas pendientes, no una solución terminada. Completen
 
 | Nombre completo | Matrícula | Rol operativo |
 | --- | --- | --- |
-| PENDIENTE | PENDIENTE | PENDIENTE |
-| PENDIENTE | PENDIENTE | PENDIENTE |
-| PENDIENTE (opcional) | PENDIENTE | PENDIENTE |
+| Luis David Sosa Fernández | S24013353 | DBA Líder / Arquitectura, restauración y respaldos |
+| Natalia Guerrero Cabrera | S24013391 | Especialista en Seguridad y Roles |
+| Jose Manuel Hernández Pacheco | S24013396 | Ingeniero de Programación T-SQL: Empleados |
+| Miguel Angel Marcelo Taracena | S24013338 | Ingeniero de Programación T-SQL: Productos |
+| Gonzalo Mendoza Herrera | S24013332 | Ingeniero de Programación T-SQL: Clientes |
 
-**Docente:** PENDIENTE  
-**Fecha de entrega:** PENDIENTE  
+**Docente:** Max William Millán Martínez  
+**Fecha de entrega:** 11 de diciembre de 2026  
 **Enlace público de descarga del ZIP final:** PENDIENTE
+
+### Despliegue rápido del equipo
+
+Requiere Windows, Docker Desktop y Git. Desde la raíz, en PowerShell:
+
+1. `.\abd preparar` crea `.env` con contraseñas locales.
+2. `.\abd levantar` enciende SQL Server 2022 en `localhost,14333`.
+3. `.\abd desplegar -Si` restaura la base y ejecuta los scripts en orden: `01`, `02`, `03` y `04`.
+4. `.\abd revisar final` compara el resultado contra la rúbrica.
+
+**Sin el harness**, en otra instancia de SQL Server 2022:
+
+1. Cambiar `@RutaRespaldo` en `01_restauracion/01_restore_adventureworks.sql` por una ruta que el servidor pueda leer.
+2. Ejecutar los scripts de `01_`, `02_`, `03_` y `04_` en orden numérico, como sysadmin.
+3. `02_seguridad_usuarios/01_logins_y_roles.sql` recibe las contraseñas como variables de SQLCMD, para no guardarlas en Git. Se ejecuta con `sqlcmd -I -v ABD_PWD_ADMIN="…" ABD_PWD_RRHH="…" ABD_PWD_PRODUCCION="…" ABD_PWD_VENTAS="…" ABD_PWD_RESPALDOS="…" -i 02_seguridad_usuarios/01_logins_y_roles.sql`, más los datos de conexión.
+
+Integrantes: empiecen por [docs/00-empieza-aqui.md](docs/00-empieza-aqui.md).
 
 ### Inicio desde cero
 

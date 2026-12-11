@@ -1,0 +1,20 @@
+# SQL Server 2022 de laboratorio. Se maneja con ".\abd levantar"; no hace falta tocarlo.
+name: abd
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: abd-sql
+    ports:
+      - "127.0.0.1:${ABD_PUERTO:-14333}:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta .env; corre .\abd preparar}
+      MSSQL_AGENT_ENABLED: "true"      # la rutina de respaldos usa un job de SQL Server Agent
+      TZ: America/Mexico_City          # las horas de STOPAT son hora local
+    volumes:
+      - datos:/var/opt/mssql           # persistente
+      - ../respaldos:/respaldos        # .bak y .trn visibles desde Windows
+      - ..:/proyecto:ro                # scripts y respaldo base, solo lectura
+volumes:
+  datos:
