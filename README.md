@@ -187,7 +187,7 @@ Esta plantilla contiene tareas pendientes, no una solución terminada. Completen
 | Luis David Sosa Fernández | S24013353 | DBA Líder / Arquitectura, restauración y respaldos |
 | Natalia Guerrero Cabrera | S24013391 | Especialista en Seguridad y Roles |
 | Jose Manuel Hernández Pacheco | S24013396 | Ingeniero de Programación T-SQL: Empleados |
-| Miguel Angel Marcelo Taracena | S24013338 | Ingeniero de Programación T-SQL: Productos |
+| Miguel Angel Marcelo Taracena | S24013338 | Pruebas de T-SQL: Productos |
 | Gonzalo Mendoza Herrera | S24013332 | Ingeniero de Programación T-SQL: Clientes |
 
 **Docente:** Max William Millán Martínez  
