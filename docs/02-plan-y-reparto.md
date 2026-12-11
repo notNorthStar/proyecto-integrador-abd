@@ -17,7 +17,7 @@ Lo que no tenga PR a la hora del corte lo termina Luis David con su cuenta, y el
 
 Las tareas de código no dependen entre sí: todos empiezan al mismo tiempo. En `01_funciones` y `02_vistas` cada autor tiene su sección marcada y solo toca esa. En los notebooks 01 y 02 se integra en orden: Jose Manuel → Miguel → Gonzalo.
 
-**Hecho:** T-01, T-02, T-03 y T-13.
+**Hecho:** T-01 a T-06, T-08, T-09 y T-13.
 
 ## Tareas
 
@@ -51,6 +51,8 @@ Además revisa, aprueba e integra todos los PR, con apoyo de su IA (`docs/prompt
 | T-11 | Sección Empleados de los notebooks 01 y 02 | 200, 400 y 500 con salidas visibles |
 
 ### Miguel · T-SQL Productos (6.67 pts)
+
+T-06 y T-09 las cubrió Luis David.
 
 | ID | Archivos | Terminada cuando |
 |---|---|---|

@@ -32,8 +32,18 @@ END;
 GO
 -- ===== FIN T-05 =====
 
--- ===== INICIO T-06 · Autor: Miguel Angel Marcelo Taracena =====
--- PENDIENTE T-06: dbo.fn_CalcularPrecioConIVA
+-- ===== INICIO T-06 · Autor: Luis David Sosa Fernández =====
+GO
+-- Precio de lista más 16% de IVA, redondeado a 2 decimales. NULL devuelve NULL
+CREATE OR ALTER FUNCTION dbo.fn_CalcularPrecioConIVA(
+    @ListPrice MONEY
+)
+RETURNS DECIMAL(19, 2)
+WITH SCHEMABINDING
+AS
+BEGIN
+    RETURN CAST(ROUND(CAST(@ListPrice AS DECIMAL(19, 4)) * 1.16, 2) AS DECIMAL(19, 2));
+END;
 GO
 -- ===== FIN T-06 =====
 
