@@ -1,13 +1,93 @@
 /*
-Proyecto integrador ABD — PLANTILLA SIN IMPLEMENTACIÓN
 Archivo: 04_spu_employee.sql
-Equipo: PENDIENTE
-
-TODO: Actualizar en HumanResources.Employee: implementar spu_employee con esquema explícito. Validar campos, duplicados, existencia y claves foráneas; documentar dependencias y asegurar atomicidad. Usar @Estado y @Mensaje OUTPUT (200/400/500), TRY/CATCH, transacciones, COMMIT/ROLLBACK y ERROR_MESSAGE según el enunciado. Definir parámetros y contrato; probar casos válidos, inválidos y errores controlados.
-
-Precondiciones: PENDIENTE
-Parámetros y resultados esperados: PENDIENTE
-Evidencia de ejecución: PENDIENTE
-
-Este archivo contiene únicamente comentarios; no modifica la base.
+Autor: Jose Manuel Hernández Pacheco
+Propósito y parámetros: Actualiza el empleado identificado por BusinessEntityID. Un valor NULL conserva el dato anterior.
+Precondiciones: AdventureWorks2014 restaurada.
+Resultado: crea o actualiza HumanResources.spu_employee.
+@Estado y @Mensaje indican éxito (200), validación (400) o error de ejecución (500).
 */
+USE AdventureWorks2014;
+GO
+
+CREATE OR ALTER PROCEDURE HumanResources.spu_employee
+    @BusinessEntityID INT,
+    @JobTitle         NVARCHAR(50) = NULL,
+    @BirthDate        DATE = NULL,
+    @MaritalStatus    NCHAR(1) = NULL,
+    @Gender           NCHAR(1) = NULL,
+    @Estado           INT OUTPUT,
+    @Mensaje          NVARCHAR(4000) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Estado = NULL;
+    SET @Mensaje = NULL;
+
+    IF @BusinessEntityID IS NULL OR @BusinessEntityID <= 0
+    BEGIN
+        SET @Estado = 400;
+        SET @Mensaje = N'BusinessEntityID debe ser positivo.';
+        RETURN;
+    END;
+
+    IF TRIM(@JobTitle) = N''
+    BEGIN
+        SET @Estado = 400;
+        SET @Mensaje = N'JobTitle debe contener texto.';
+        RETURN;
+    END;
+
+    IF @BirthDate < '19300101' OR @BirthDate > CAST(DATEADD(YEAR, -18, CURRENT_TIMESTAMP) AS DATE)
+    BEGIN
+        SET @Estado = 400;
+        SET @Mensaje = N'BirthDate está fuera del intervalo permitido.';
+        RETURN;
+    END;
+
+    IF @MaritalStatus NOT IN (N'M', N'S')
+    BEGIN
+        SET @Estado = 400;
+        SET @Mensaje = N'MaritalStatus debe ser M o S.';
+        RETURN;
+    END;
+
+    IF @Gender NOT IN (N'M', N'F')
+    BEGIN
+        SET @Estado = 400;
+        SET @Mensaje = N'Gender debe ser M o F.';
+        RETURN;
+    END;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM HumanResources.Employee WITH (UPDLOCK, HOLDLOCK)
+            WHERE BusinessEntityID = @BusinessEntityID
+        )
+        BEGIN
+            ROLLBACK TRANSACTION;
+            SET @Estado = 400;
+            SET @Mensaje = N'BusinessEntityID no corresponde a un empleado.';
+            RETURN;
+        END;
+
+        UPDATE HumanResources.Employee
+        SET JobTitle      = COALESCE(@JobTitle, JobTitle),
+            BirthDate     = COALESCE(@BirthDate, BirthDate),
+            MaritalStatus = COALESCE(@MaritalStatus, MaritalStatus),
+            Gender        = COALESCE(@Gender, Gender),
+            ModifiedDate  = CURRENT_TIMESTAMP
+        WHERE BusinessEntityID = @BusinessEntityID;
+
+        COMMIT TRANSACTION;
+        SET @Estado = 200;
+        SET @Mensaje = N'Empleado actualizado.';
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        SET @Estado = 500;
+        SET @Mensaje = ERROR_MESSAGE();
+    END CATCH;
+END;
+GO
