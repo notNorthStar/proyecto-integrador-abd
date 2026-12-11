@@ -32,8 +32,36 @@ END;
 GO
 -- ===== FIN T-05 =====
 
--- ===== INICIO T-06 · Autor: Miguel Angel Marcelo Taracena =====
--- PENDIENTE T-06: dbo.vw_DirectorioPersonasFinanzas
+-- ===== INICIO T-06 · Autor: Luis David Sosa Fernández =====
+GO
+-- Directorio de personas con correo, teléfono y tarjeta.
+-- LEFT JOIN conserva a quien no tiene alguno de esos datos. Una persona se repite
+-- si tiene más de un correo, teléfono o tarjeta. De la tarjeta solo se muestran
+-- los últimos 4 dígitos.
+CREATE OR ALTER VIEW dbo.vw_DirectorioPersonasFinanzas
+WITH SCHEMABINDING
+AS
+SELECT
+    p.BusinessEntityID,
+    p.FirstName,
+    p.MiddleName,
+    p.LastName,
+    ea.EmailAddress,
+    pp.PhoneNumber,
+    pt.Name                 AS TipoTelefono,
+    cc.CardType             AS TipoTarjeta,
+    RIGHT(cc.CardNumber, 4) AS UltimosCuatroDigitos,
+    cc.ExpMonth             AS MesVencimiento,
+    cc.ExpYear              AS AnioVencimiento
+FROM Person.Person AS p
+LEFT JOIN Person.EmailAddress AS ea    ON ea.BusinessEntityID = p.BusinessEntityID
+LEFT JOIN Person.PersonPhone AS pp     ON pp.BusinessEntityID = p.BusinessEntityID
+LEFT JOIN Person.PhoneNumberType AS pt ON pt.PhoneNumberTypeID = pp.PhoneNumberTypeID
+LEFT JOIN Sales.PersonCreditCard AS pc ON pc.BusinessEntityID = p.BusinessEntityID
+LEFT JOIN Sales.CreditCard AS cc       ON cc.CreditCardID = pc.CreditCardID;
+GO
+IF DATABASE_PRINCIPAL_ID(N'rol_ventas') IS NOT NULL
+    GRANT SELECT ON dbo.vw_DirectorioPersonasFinanzas TO rol_ventas;
 GO
 -- ===== FIN T-06 =====
 
