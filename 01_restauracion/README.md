@@ -2,14 +2,25 @@
 
 ## Respaldo base
 
-- Archivo esperado: `AdventureWorks2014.bak`.
-- Enlace directo y público: PENDIENTE (usar una fuente oficial de Microsoft).
-- Fuente, versión y fecha de descarga: PENDIENTE.
-- SHA-256 del archivo descargado: PENDIENTE.
-- Ruta accesible desde el servidor SQL: PENDIENTE.
+- Archivo: `AdventureWorks2014.bak` (46,759,936 bytes), incluido en esta carpeta porque no llega al límite de 100 MB de GitHub.
+- Fuente: enlace proporcionado por el docente en el enunciado, https://drive.google.com/file/d/1lwila-guUwA1A6WOgP9HbKcHP0winRps/view
+- Origen: copia tomada en SQL Server 2014 (versión interna 782); al restaurar se actualiza a SQL Server 2022 (957).
+- Fecha de descarga: 10 de diciembre de 2026.
+- SHA-256: `c2391f9048c606d7ae2a96f7ee0a2d08af0a29dbee0261777127e3a3a281d5df`
+- Ruta desde el servidor SQL: `/proyecto/01_restauracion/AdventureWorks2014.bak`
 
-El archivo no está incluido. Descarguen el respaldo OLTP AdventureWorks2014 y comprueben que corresponde a la base solicitada. Usen un enlace o configuren Git LFS si desean versionarlo; `.gitignore` excluye respaldos por defecto.
+| Nombre lógico | Tipo | Destino |
+| --- | --- | --- |
+| `AdventureWorks2014_Data` | Datos | Carpeta de datos predeterminada de la instancia |
+| `AdventureWorks2014_Log` | Log | Carpeta de log predeterminada de la instancia |
+
+## Orden
+
+1. `01_restore_adventureworks.sql` restaura, ajusta la configuración y ejecuta `DBCC CHECKDB`.
+2. `02_limpieza_objetos.sql` elimina los 10 procedimientos originales.
+
+En otra instancia solo hay que cambiar `@RutaRespaldo` en el primer script.
 
 ## Diagrama
 
-El diagrama tampoco está incluido. El nombre indica otra versión: contrasten las relaciones con el catálogo de AdventureWorks2014 restaurado.
+`adventureworks2008_schema.gif` es el diagrama del docente. Corresponde a la versión 2008, por lo que las columnas se verificaron en el catálogo de la base restaurada.

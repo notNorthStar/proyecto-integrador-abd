@@ -4,3 +4,7 @@
 *.ipynb text eol=lf
 *.pdf binary
 *.gif binary
+*.bak binary
+*.png binary
+harness/hooks/* text eol=lf
+*.cmd text eol=crlf
