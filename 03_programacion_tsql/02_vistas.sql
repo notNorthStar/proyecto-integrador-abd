@@ -66,6 +66,36 @@ GO
 -- ===== FIN T-06 =====
 
 -- ===== INICIO T-07 · Autor: Gonzalo Mendoza Herrera =====
--- PENDIENTE T-07: dbo.vw_ClientesTerritorios
+GO
+-- Clientes con su persona, tienda, territorio y límite de crédito.
+-- LEFT JOIN conserva a los clientes sin persona (tiendas), sin tienda o sin
+-- territorio: con INNER JOIN a Person desaparecerían 701 clientes.
+-- No llama a fn_EvaluarCredito: con SCHEMABINDING la vista bloquearía el
+-- CREATE OR ALTER de la función y 01_funciones_escalares.sql dejaría de ser repetible.
+CREATE OR ALTER VIEW dbo.vw_ClientesTerritorios
+WITH SCHEMABINDING
+AS
+SELECT
+    c.CustomerID,
+    c.AccountNumber,
+    p.FirstName,
+    p.MiddleName,
+    p.LastName,
+    s.Name              AS Tienda,
+    t.TerritoryID,
+    t.Name              AS Territorio,
+    t.CountryRegionCode AS Pais,
+    t.[Group]           AS Region,
+    c.CreditLimit
+FROM Sales.Customer AS c
+LEFT JOIN Person.Person AS p        ON p.BusinessEntityID = c.PersonID
+LEFT JOIN Sales.Store AS s          ON s.BusinessEntityID = c.StoreID
+LEFT JOIN Sales.SalesTerritory AS t ON t.TerritoryID = c.TerritoryID;
+GO
+-- El rol se crea durante el despliegue de seguridad.
+IF DATABASE_PRINCIPAL_ID(N'rol_ventas') IS NOT NULL
+BEGIN
+    GRANT SELECT ON OBJECT::dbo.vw_ClientesTerritorios TO rol_ventas;
+END;
 GO
 -- ===== FIN T-07 =====

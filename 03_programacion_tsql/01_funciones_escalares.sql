@@ -48,6 +48,18 @@ GO
 -- ===== FIN T-06 =====
 
 -- ===== INICIO T-07 · Autor: Gonzalo Mendoza Herrera =====
--- PENDIENTE T-07: dbo.fn_EvaluarCredito
+GO
+-- Estatus de crédito: 7,500 o más es 'Aprobado'; menor o NULL es 'No aprobado'
+CREATE OR ALTER FUNCTION dbo.fn_EvaluarCredito (
+    @CreditLimit MONEY
+)
+RETURNS VARCHAR(12)
+WITH SCHEMABINDING
+AS
+BEGIN
+    RETURN CASE WHEN @CreditLimit >= 7500 THEN 'Aprobado'
+                ELSE 'No aprobado'
+           END;
+END;
 GO
 -- ===== FIN T-07 =====
