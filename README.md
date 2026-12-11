@@ -1,5 +1,98 @@
 # 🏆 Proyecto Integrador: Administración de Bases de Datos
 
+## 📦 Entrega del equipo
+
+| Nombre completo | Matrícula | Rol operativo |
+| --- | --- | --- |
+| Luis David Sosa Fernández | S24013353 | DBA Líder / Arquitectura, restauración y respaldos |
+| Natalia Guerrero Cabrera | S24013391 | Especialista en Seguridad y Roles |
+| Jose Manuel Hernández Pacheco | S24013396 | Ingeniero de Programación T-SQL: Empleados |
+| Miguel Angel Marcelo Taracena | S24013338 | Pruebas de T-SQL: Productos |
+| Gonzalo Mendoza Herrera | S24013332 | Ingeniero de Programación T-SQL: Clientes |
+
+**Docente:** Max William Millán Martínez  
+**Fecha de entrega:** 11 de diciembre de 2026  
+**Copia completa de la base optimizada (ZIP):** PENDIENTE  
+**Documento integrador:** [reporte-final.pdf](06_entrega_final/reporte-final.pdf)
+
+## ▶️ Guía de despliegue
+
+Requiere SQL Server 2022. Los comandos son para PowerShell y un contenedor de Docker, desde la raíz de este repositorio. Se puede usar un contenedor que ya exista.
+
+> **Atención:** las dos opciones reemplazan la base `AdventureWorks2014` si ya existe en el servidor.
+
+### 1. Preparar el contenedor
+
+```powershell
+$c     = 'MSSQLSRVHP'   # nombre del contenedor
+$sa    = Read-Host 'Contraseña de sa'
+$clave = Read-Host 'Contraseña para las cinco cuentas del proyecto (12 caracteres o más, con mayúsculas, minúsculas y números)'
+
+docker exec -u 0 $c mkdir -p /respaldos /proyecto
+Get-ChildItem -Directory 0[1-4]_* | ForEach-Object { docker cp $_.FullName "${c}:/proyecto/" }
+docker exec -u 0 $c chown -R mssql /respaldos /proyecto
+
+function Ejecutar($ruta) {
+    $env:SQLCMDPASSWORD = $sa
+    $v = 'ADMIN','RRHH','PRODUCCION','VENTAS','RESPALDOS' | ForEach-Object { '-e'; "ABD_PWD_$_=$clave" }
+    docker exec -e SQLCMDPASSWORD @v $c /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -I -b -W -i $ruta
+    if ($LASTEXITCODE -ne 0) { throw "Falló $ruta" }
+}
+```
+
+Si no hay un contenedor disponible, este comando crea uno en `localhost,14333`. Se ejecuta después de las tres primeras líneas, con `$c = 'abd-sql'`:
+
+```powershell
+docker run -d --name $c -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$sa" -e MSSQL_AGENT_ENABLED=true -p 14333:1433 mcr.microsoft.com/mssql/server:2022-latest
+```
+
+La primera vez tarda cerca de un minuto en aceptar conexiones.
+
+### 2A. Opción rápida: restaurar la copia completa
+
+Descargar el ZIP del enlace de arriba, descomprimirlo en la raíz del repositorio y ejecutar:
+
+```powershell
+docker cp AdventureWorks2014_FINAL.bak "${c}:/proyecto/01_restauracion/AdventureWorks2014.bak"
+docker exec -u 0 $c chown mssql /proyecto/01_restauracion/AdventureWorks2014.bak
+Ejecutar /proyecto/01_restauracion/01_restore_adventureworks.sql
+Ejecutar /proyecto/02_seguridad_usuarios/01_logins_y_roles.sql
+```
+
+El script de seguridad crea los cinco logins, que pertenecen al servidor y no viajan dentro del respaldo. Si después se quiere probar la opción 2B, hay que repetir antes el paso 1 para volver a copiar el respaldo original.
+
+### 2B. Opción completa: construir la base desde cero
+
+Ejecuta todos los scripts en orden numérico: restauración, limpieza, seguridad, programación y respaldos.
+
+```powershell
+$scripts = Get-ChildItem 0[1-4]_*\*.sql | Sort-Object FullName
+foreach ($s in $scripts) { Ejecutar "/proyecto/$($s.Directory.Name)/$($s.Name)" }
+```
+
+También se pueden abrir y ejecutar uno por uno en VS Code, DBeaver o SSMS. Solo `01_logins_y_roles.sql` necesita `sqlcmd`, porque recibe las contraseñas como variables para no guardarlas en Git.
+
+### 3. Ejecutar los notebooks
+
+Conectarse a `AdventureWorks2014` como `sa` y ejecutar las celdas en orden. Incluyen las salidas de nuestra ejecución.
+
+| Notebook | Qué demuestra | Conexión |
+| --- | --- | --- |
+| `01_test_transactions.ipynb` | Estados 200, 400 y 500 de los procedimientos de escritura | `sa` |
+| `02_test_selects.ipynb` | Consultas, funciones y vistas | `sa` |
+| `03_simulacro_restauracion.ipynb` | Borrado accidental y recuperación con `STOPAT` | `sa` |
+| `04_pruebas_permisos.ipynb` | Permisos y ocultamiento de metadatos | La cuenta que indica cada título |
+
+### Notas
+
+- `00_migracion_creditlimit.sql` agrega la columna `CreditLimit`, que `Sales.Customer` no tiene en AdventureWorks2014. Va antes que las funciones.
+- Los jobs de respaldo se crean siempre, pero solo corren según su horario si SQL Server Agent está activo. El script genera la primera cadena de respaldos de inmediato.
+- En SQL Server para Windows hay que cambiar `@RutaRespaldo` en `01_restore_adventureworks.sql` y la carpeta `/respaldos/` en los notebooks 03 y 04, además de las rutas `MOVE` del 03.
+
+---
+
+# 📚 Enunciado del proyecto
+
 **Valor Total:** 40 Puntos  
 **Modalidad:** Equipos 5 integrantes  
 **Entorno:** SQL Server 2022 (Docker / Local) + Control de Versiones en Git (GitHub / GitLab)  
@@ -173,75 +266,3 @@ El archivo `README.md` en la raíz del repositorio funcionará como guía rápid
 1. Nombres completos, matrículas y roles de los integrantes del equipo.
 2. Guía paso a paso del orden de ejecución de los scripts para levantar el entorno desde cero.
 3. Enlace de descarga directa (Google Drive / OneDrive con permisos abiertos) al archivo **`.ZIP`** que contiene el respaldo completo (`.bak`) final de la base de datos configurada y lista para producción.
-
----
-
-## 🚀 Uso de esta plantilla
-
-Esta plantilla contiene tareas pendientes, no una solución terminada. Completen los scripts y ejecuten las pruebas; las celdas de los notebooks no contienen resultados precargados.
-
-### Datos del equipo
-
-| Nombre completo | Matrícula | Rol operativo |
-| --- | --- | --- |
-| Luis David Sosa Fernández | S24013353 | DBA Líder / Arquitectura, restauración y respaldos |
-| Natalia Guerrero Cabrera | S24013391 | Especialista en Seguridad y Roles |
-| Jose Manuel Hernández Pacheco | S24013396 | Ingeniero de Programación T-SQL: Empleados |
-| Miguel Angel Marcelo Taracena | S24013338 | Pruebas de T-SQL: Productos |
-| Gonzalo Mendoza Herrera | S24013332 | Ingeniero de Programación T-SQL: Clientes |
-
-**Docente:** Max William Millán Martínez  
-**Fecha de entrega:** 11 de diciembre de 2026  
-**Enlace público de descarga del ZIP final:** PENDIENTE
-
-### Despliegue rápido del equipo
-
-Requiere Windows, Docker Desktop y Git. Desde la raíz, en PowerShell:
-
-1. `.\abd preparar` crea `.env` con contraseñas locales.
-2. `.\abd levantar` enciende SQL Server 2022 en `localhost,14333`.
-3. `.\abd desplegar -Si` restaura la base y ejecuta los scripts en orden: `01`, `02`, `03` y `04`.
-4. `.\abd revisar final` compara el resultado contra la rúbrica.
-
-**Sin el harness**, en otra instancia de SQL Server 2022:
-
-1. Cambiar `@RutaRespaldo` en `01_restauracion/01_restore_adventureworks.sql` por una ruta que el servidor pueda leer.
-2. Ejecutar los scripts de `01_`, `02_`, `03_` y `04_` en orden numérico, como sysadmin.
-3. `02_seguridad_usuarios/01_logins_y_roles.sql` recibe las contraseñas como variables de SQLCMD, para no guardarlas en Git. Se ejecuta con `sqlcmd -I -v ABD_PWD_ADMIN="…" ABD_PWD_RRHH="…" ABD_PWD_PRODUCCION="…" ABD_PWD_VENTAS="…" ABD_PWD_RESPALDOS="…" -i 02_seguridad_usuarios/01_logins_y_roles.sql`, más los datos de conexión.
-
-Integrantes: empiecen por [docs/00-empieza-aqui.md](docs/00-empieza-aqui.md).
-
-### Inicio desde cero
-
-1. Creen su repositorio a partir de esta plantilla (Use this template en GitHub, si está habilitado) y clonen **el repositorio de su equipo**. En GitLab pueden importar/copiar la plantilla a su propio proyecto.
-2. Dispongan de SQL Server 2022, local o en Docker, y de un cliente SQL. Registren versión, servidor, puerto y rutas de datos/respaldos en su documentación, sin publicar credenciales. Si usan Docker, documenten el contenedor y los volúmenes persistentes que configuraron.
-3. Sigan `01_restauracion/README.md` para obtener el respaldo y el diagrama. Las rutas usadas por RESTORE y BACKUP corresponden al servidor SQL o al interior del contenedor, no necesariamente a su equipo cliente.
-4. Completen y ejecuten `01_restauracion/01_restore_adventureworks.sql`; después, revisen y ejecuten `02_limpieza_objetos.sql` sobre la base de laboratorio recién restaurada.
-5. Completen y ejecuten `02_seguridad_usuarios/01_logins_y_roles.sql`. Usen secretos locales; no incluyan contraseñas reales en Git ni en las salidas de los notebooks.
-6. Completen y ejecuten los scripts de `03_programacion_tsql/` en orden numérico: funciones, vistas y los doce procedimientos. Documenten y apliquen antes cualquier cambio de modelo que sus objetos requieran.
-7. Completen `04_respaldos_recuperacion/01_rutina_respaldos.sql`, verifiquen permisos y rutas, y generen la cadena de respaldos.
-8. Ejecuten los cuatro notebooks de `05_notebooks/`, seleccionando un entorno compatible con celdas SQL y su conexión. Si su editor no ejecuta ese kernel, ejecuten el SQL en su cliente y documenten las evidencias y resultados reales en las celdas Markdown. Guarden las salidas y eliminen secretos antes de hacer commit.
-9. Elaboren `06_entrega_final/reporte-final.pdf`, suban el ZIP final a un servicio de archivos y reemplacen el campo de enlace anterior. Comprueben su acceso sin iniciar sesión.
-10. Revisen los cambios con `git diff`, creen commits por avance y publiquen en el remoto de su equipo con `git push`.
-
-### Aclaraciones de la plantilla
-
-- Se conserva íntegro el enunciado anterior. Para resolver su discrepancia de numeración, esta plantilla sigue el árbol obligatorio: notebooks en `05_notebooks/` y reporte en **`06_entrega_final/reporte-final.pdf`**. Las referencias del enunciado a `05_entrega_final/` deben confirmarse con el docente.
-- Se usa el prefijo **`sps_`** para consultas, conforme al árbol y los requisitos técnicos; el apartado del documento también menciona `spr_`.
-- Verifiquen el modelo restaurado: `Sales.Customer` de AdventureWorks2014 no incluye `CreditLimit`. Antes de implementar crédito, acuerden con el docente una extensión o fuente de datos, documenten la decisión y agreguen su migración versionada. No asuman que todos los clientes tienen una persona asociada.
-- `HumanResources.Employee.BusinessEntityID` se relaciona con `Person.BusinessEntity` y `Person.Person`; definan qué dependencias crea cada operación. No asuman que el identificador de empleado se genera directamente en Employee.
-- El respaldo `.bak`, el diagrama `.gif` y el reporte `.pdf` se incorporan cuando existan archivos reales. No se incluyen archivos vacíos con esas extensiones. Las carpetas correspondientes contienen instrucciones para completarlos.
-- Esta plantilla ignora respaldos, archivos de datos y ZIP para evitar subir archivos pesados o sensibles. Publiquen sus enlaces; si eligen Git LFS, configuren las reglas y retiren las exclusiones correspondientes antes de añadir archivos.
-
-### Lista de entrega del equipo
-
-- [ ] Integrantes, matrículas, roles y guía del entorno actualizados.
-- [ ] Respaldo base y diagrama disponibles, con fuente y acceso comprobados.
-- [ ] Restauración y limpieza revisadas en una base de laboratorio.
-- [ ] Roles y permisos verificados con conexiones de cada usuario.
-- [ ] Tres UDFs, tres vistas y doce SPs implementados.
-- [ ] Pruebas por SP: parámetros, resultado esperado, resultado observado y estados aplicables 200/400/500; consultas de uno/todos y ausencia de registros.
-- [ ] Evidencia de rollback y ausencia de transacciones abiertas tras errores.
-- [ ] Cadena Full/diferencial/log y recuperación STOPAT demostradas.
-- [ ] Notebooks ejecutados con evidencias legibles y sin secretos.
-- [ ] PDF final en `06_entrega_final/` y enlace público del ZIP registrados.
