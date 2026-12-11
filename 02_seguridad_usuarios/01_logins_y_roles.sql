@@ -5,7 +5,7 @@ Autora: Natalia Guerrero
 
 Propósito: crear los accesos de administración, las tres áreas y el operador de respaldos.
 Precondiciones: AdventureWorks2014 restaurada y ejecución como sysadmin mediante SQLCMD.
-Parámetros: cinco variables ABD_PWD_* del .env local. Se usan al crear cada login.
+Parámetros: cinco variables de SQLCMD, ABD_PWD_*. Se usan al crear cada login.
 Resultado: cinco usuarios vinculados a sus logins y miembros de sus roles en la base.
 Los procedimientos de cada área heredan el permiso EXECUTE de su esquema.
 Verificación local: dos ejecuciones, conexiones con las cinco cuentas y un respaldo COPY_ONLY.

@@ -16,7 +16,6 @@
 __pycache__/
 .DS_Store
 Thumbs.db
+
 # Excepcion: el respaldo base pesa 44.6 MB (< 100 MB) y la estructura obligatoria lo pide
 !01_restauracion/AdventureWorks2014.bak
-# Temporales del harness
-harness/.tmp/
