@@ -12,7 +12,7 @@
 
 **Docente:** Max William Millán Martínez  
 **Fecha de entrega:** 11 de diciembre de 2026  
-**Copia completa de la base optimizada (ZIP):** PENDIENTE  
+**Copia completa de la base optimizada (ZIP):** https://drive.google.com/file/d/1KS3S-hSA2F1kNJzGUVJVlgPpXEcTfip-/view?usp=sharing  
 **Documento integrador:** [reporte-final.pdf](06_entrega_final/reporte-final.pdf)
 
 ## ▶️ Guía de despliegue
