@@ -11,7 +11,24 @@ USE AdventureWorks2014;
 GO
 
 -- ===== INICIO T-05 · Autor: Jose Manuel Hernández Pacheco =====
--- PENDIENTE T-05: dbo.vw_EmpleadosDepartamento
+CREATE OR ALTER VIEW dbo.vw_EmpleadosDepartamento
+WITH SCHEMABINDING
+AS
+    SELECT e.BusinessEntityID, p.FirstName, p.MiddleName, p.LastName,
+           e.JobTitle, d.DepartmentID, d.Name AS Departamento,
+           s.ShiftID, s.Name AS Turno
+    FROM HumanResources.Employee AS e
+    INNER JOIN Person.Person AS p ON p.BusinessEntityID = e.BusinessEntityID
+    INNER JOIN HumanResources.EmployeeDepartmentHistory AS h ON h.BusinessEntityID = e.BusinessEntityID
+    INNER JOIN HumanResources.Department AS d ON d.DepartmentID = h.DepartmentID
+    INNER JOIN HumanResources.Shift AS s ON s.ShiftID = h.ShiftID
+    WHERE h.EndDate IS NULL;
+GO
+-- El rol se crea durante el despliegue de seguridad.
+IF DATABASE_PRINCIPAL_ID(N'rol_rrhh') IS NOT NULL
+BEGIN
+    GRANT SELECT ON OBJECT::dbo.vw_EmpleadosDepartamento TO rol_rrhh;
+END;
 GO
 -- ===== FIN T-05 =====
 

@@ -11,7 +11,24 @@ USE AdventureWorks2014;
 GO
 
 -- ===== INICIO T-05 · Autor: Jose Manuel Hernández Pacheco =====
--- PENDIENTE T-05: dbo.fn_CalcularEdad
+CREATE OR ALTER FUNCTION dbo.fn_CalcularEdad (
+    @BirthDate DATE
+)
+RETURNS INT
+WITH SCHEMABINDING
+AS
+BEGIN
+    DECLARE @Hoy DATE = CAST(CURRENT_TIMESTAMP AS DATE);
+
+    IF @BirthDate IS NULL OR @BirthDate > @Hoy
+    BEGIN
+        RETURN NULL;
+    END;
+
+    -- Descontar el año en curso si aún no llega el cumpleaños.
+    DECLARE @Edad INT = DATEDIFF(YEAR, @BirthDate, @Hoy);
+    RETURN @Edad - CASE WHEN DATEADD(YEAR, @Edad, @BirthDate) > @Hoy THEN 1 ELSE 0 END;
+END;
 GO
 -- ===== FIN T-05 =====
 
